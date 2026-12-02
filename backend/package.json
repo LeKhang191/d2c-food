@@ -1,0 +1,12 @@
+{
+  "name": "d2c-food-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.ts",
+    "check": "tsc --noEmit"
+  },
+  "engines": { "node": ">=22.18.0" },
+  "dependencies": { "postgres": "3.4.7", "jose": "6.2.15" },
+  "devDependencies": { "@types/node": "20.19.43", "typescript": "5.9.3" }
+}

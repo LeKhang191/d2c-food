@@ -1,0 +1,63 @@
+Mốc 1 Android — 2026-11-30
+
+Đối chiếu đề
+- Đã đọc MobileAppsDevelopment - Final Project.pdf (3 trang) và mobile-dev-finalterm.md.
+- Mục 1–2 của PDF yêu cầu nhóm thực đơn, chọn một kích cỡ bắt buộc, topping chọn nhiều tùy ý và tách dòng theo yêu cầu khác nhau. Kế hoạch khớp với đề ở các điểm này.
+- Kế hoạch bổ sung giới hạn topping có thể cấu hình, khóa gộp dòng và DataStore. Menu mẫu cho chọn từ 0 đến toàn bộ topping của món.
+- PDF yêu cầu báo giá theo km thực tế qua đối tác. Kế hoạch có phương án giả lập khi sandbox đối tác thiếu. Đây là phương án dự phòng trong kế hoạch, ngoài mốc này.
+- PDF trong repo có 3 trang nghiệp vụ. Danh sách 5 hạng mục nộp và 13 video là thông tin trong kế hoạch. Kịch bản test bằng emulator trong kế hoạch được thay bằng điện thoại thật theo yêu cầu hiện tại.
+
+Kiểm tra backend
+- Repo có ba module Android, ApiClient Retrofit dùng chung và BASE_URL http://10.0.2.2:3000/. Không tìm thấy source backend, khai báo API menu hoặc dịch vụ menu khả dụng từ phiên này. curl http://127.0.0.1:3000/shops không kết nối được.
+- App khách đọc sampleMenu trong Menu.kt: nhóm Món chính có Bún riêu và Bún chả cá. Giỏ hàng được lưu cục bộ qua Preferences DataStore.
+- Dùng Kotlin, Compose, Navigation, ViewModel/StateFlow, kotlinx.serialization và formatVnd() của core. Cấu hình Gradle, SDK và source app quán được giữ nguyên.
+
+Kiểm chứng
+- Biên dịch trực tiếp source Kotlin của customer-app và merchant-app bằng compiler 2.2.10, plugin Compose và serialization, SDK và thư viện trong cache. Cả hai thành công. Kiểm tra này xác nhận biên dịch source, không tạo APK.
+- JUnit đã chạy 3 test cho khóa dòng theo món/kích cỡ/topping/ghi chú, thành tiền và tuần tự hóa giỏ. Cả 3 đều đạt.
+- assembleDebug của cả hai module và testDebugUnitTest qua Gradle wrapper chưa chạy được. Gradle home gốc ở chế độ chỉ đọc. Khi dùng cache tạm có quyền ghi, Gradle dừng lúc khởi tạo vì phiên chạy cấm tạo socket.
+- ADB hệ thống và ADB từ Android SDK đều không mở được listener TCP 5037 trong phiên này. Chưa thể liệt kê điện thoại, cài debug hoặc nghiệm thu giao diện trên thiết bị. APK có sẵn trước phiên không phải bản của thay đổi này.
+
+Nghiệm thu trên điện thoại
+1. Mở app khách D2CFood, chọn Bún riêu. Khi chưa chọn kích cỡ, nút Thêm vào giỏ bị vô hiệu hóa. Chọn Tô thường rồi Tô lớn để xác nhận chỉ còn một kích cỡ.
+2. Chọn Thêm chả và Thêm giò, nhập “không hành” rồi bấm Thêm vào giỏ. Kiểm tra dòng Tô lớn có hai topping, đúng ghi chú, số lượng 1 và 65.000đ = 35.000đ + 10.000đ + 8.000đ + 12.000đ.
+3. Về thực đơn, làm lại với cùng lựa chọn và ghi chú “nhiều hành”. Giỏ có hai dòng, mỗi dòng 1 tô và 65.000đ.
+4. Thêm lại tô “không hành”, lần này chọn Thêm giò trước Thêm chả. Giỏ vẫn có hai dòng. Dòng “không hành” lên 2 tô và 130.000đ, dòng “nhiều hành” vẫn 1 tô và 65.000đ.
+5. Thêm một tô thường với ghi chú để trống và không chọn topping. Kiểm tra dòng mới giá 35.000đ. Thoát và mở lại app rồi vào giỏ để kiểm tra dữ liệu còn nguyên.
+
+Lệnh build/cài từ terminal có quyền truy cập mạng cục bộ và điện thoại đã kết nối Wireless Debugging
+  cd android
+  ./gradlew :customer-app:assembleDebug :merchant-app:assembleDebug :customer-app:testDebugUnitTest
+  adb devices -l
+  adb install -r customer-app/build/outputs/apk/debug/customer-app-debug.apk
+
+Đầu ra kiểm tra
+Exception in thread "main" java.io.FileNotFoundException: /home/khen/.gradle/wrapper/dists/gradle-9.6.0-bin/42k10rwplmzkhuboz9kdazi7s/gradle-9.6.0-bin.zip.lck (Read-only file system)
+	at java.base/java.io.RandomAccessFile.open0(Native Method)
+	at java.base/java.io.RandomAccessFile.open(RandomAccessFile.java:356)
+	at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:273)
+	at java.base/java.io.RandomAccessFile.<init>(RandomAccessFile.java:223)
+	at org.gradle.wrapper.GradleWrapperMain.main(SourceFile:67)
+   > Could not determine a usable wildcard IP for this machine.
+> Could not create service of type FileLockContentionHandler using BasicGlobalScopeServices.createFileLockContentionHandler().
+Caused by: java.lang.RuntimeException: Could not determine a usable wildcard IP for this machine.
+Caused by: java.net.SocketException: Operation not permitted (Socket creation failed)
+Caused by: org.gradle.internal.service.ServiceCreationException: Could not create service of type FileLockContentionHandler using BasicGlobalScopeServices.createFileLockContentionHandler().
+Kotlin compile customer-app: OK
+Kotlin compile merchant-app: OK
+JUnit version 4.13.2
+OK (3 tests)
+* daemon not running; starting now at tcp:5037
+11-30 23:30:49.935     4     4 F adb     : main.cpp:168 could not install *smartsocket* listener: Operation not permitted
+adb: failed to check server version: cannot connect to daemon
+
+Cập nhật sau khi điện thoại vẫn hiện Hello Android
+Tên D2CFood là launcher của vn.edu.d2cfb.customer. APK Gradle tại build/outputs/apk/debug ở thời điểm kiểm tra vẫn chứa màn chào cũ.
+Đã tạo D2CFood-phase1-debug.apk tại gốc repo bằng cách biên dịch Kotlin/Compose của customer-app, dùng D8 tạo DEX mới và đóng gói với tài nguyên, thư viện cùng cấu hình từ APK debug trước. Dùng zipalign và ký bằng debug keystore hiện có.
+Đã xác minh chữ ký trùng với APK debug cũ, kiểm tra zipalign thành công, launcher là vn.edu.d2cfb.customer.MainActivity. DEX mới chứa MenuScreen, ItemScreen và CartScreen. Đã đối chiếu tham chiếu phương thức androidx, Kotlin và vn.edu trong DEX mới với các lớp trong APK.
+Gradle wrapper vẫn bị chặn ghi cache và ADB vẫn bị chặn mở socket trong phiên này. Chưa chạy APK này trên điện thoại.
+Cài bản vừa đóng gói từ thư mục gốc bằng adb install -r D2CFood-phase1-debug.apk rồi mở D2CFood.
+9ba0711a61ba457ddb1b9ac3a014d02438c53394ebc27652baa01ebc90952317  D2CFood-phase1-debug.apk
+
+Nghiệm thu trên điện thoại thật (người dùng xác nhận)
+Đã cài APK thành công và kiểm tra các bước chọn đúng một kích cỡ, chọn nhiều topping, thêm ghi chú, tách dòng khác ghi chú và gộp dòng trùng kể cả khi đảo thứ tự chọn topping. Kịch bản Bún riêu tô lớn có chả và giò đạt: “không hành” × 2 = 130.000đ và “nhiều hành” × 1 = 65.000đ.

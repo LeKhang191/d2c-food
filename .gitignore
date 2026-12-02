@@ -1,0 +1,26 @@
+# Secrets & local configs (never commit)
+.env
+backend/.env
+backend/secrets/
+**/firebase-service-account.json
+android/local.properties
+android/customer-app/google-services.json
+
+# Build outputs & archives
+*.apk
+*.idsig
+*.aab
+*.zip
+node_modules/
+android/.gradle/
+android/.kotlin/
+android/build/
+android/*/build/
+android/.idea/
+
+# Local agent & graph caches
+graphify-out/
+.agents/
+.codex/
+skills-lock.json
+.DS_Store

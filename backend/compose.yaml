@@ -1,0 +1,43 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: d2c
+      POSTGRES_USER: d2c
+      POSTGRES_PASSWORD: d2c_local
+    volumes:
+      - menu_data:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U d2c -d d2c -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://d2c:d2c_local@db:5432/d2c
+      PARTNER_WEBHOOK_SECRET: ${PARTNER_WEBHOOK_SECRET:-d2c-demo-webhook-local-only}
+      AHAMOVE_WEBHOOK_SECRET: ${AHAMOVE_WEBHOOK_SECRET:-}
+      AHAMOVE_API_KEY: ${AHAMOVE_API_KEY:-}
+      AHAMOVE_MOBILE: ${AHAMOVE_MOBILE:-}
+      AHAMOVE_SERVICE_ID: ${AHAMOVE_SERVICE_ID:-SGN-BIKE}
+      DELIVERY_PROVIDER: ${DELIVERY_PROVIDER:-DEMO}
+      GOOGLE_APPLICATION_CREDENTIALS: /app/secrets/firebase-service-account.json
+      FCM_ENABLED: "true"
+      DEMO_DELIVERY_ENABLED: "true"
+      DEMO_PREPAID_ENABLED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./secrets/firebase-service-account.json:/app/secrets/firebase-service-account.json:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/shops').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "3000:3000"
+volumes:
+  menu_data:
